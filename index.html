@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kruzer Planners</title>
+<style>
+  :root{--bg:#0f1420;--panel:#171e2e;--panel2:#1e273b;--line:#2a3550;--ink:#e8edf7;
+    --muted:#93a0bd;--brand:#3d7dff;--brand2:#22d3ee;--shadow:0 8px 30px rgba(0,0,0,.35);}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:linear-gradient(160deg,#0d111b,#131a2b 60%);color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;padding:60px 22px}
+  .brand{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+  .logo{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));font-weight:800;font-size:22px;color:#06101f}
+  h1{font-size:26px;margin:0;letter-spacing:.3px}
+  .sub{color:var(--muted);font-size:14px;margin:6px 0 40px;text-align:center;max-width:560px;line-height:1.6}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;
+    width:100%;max-width:840px}
+  a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);
+    border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:var(--shadow);
+    transition:.18s;position:relative;overflow:hidden}
+  a.card:hover{border-color:var(--brand);transform:translateY(-3px)}
+  a.card .tag{display:inline-block;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;
+    color:#06101f;background:linear-gradient(135deg,var(--brand),var(--brand2));
+    padding:3px 10px;border-radius:999px;font-weight:700;margin-bottom:14px}
+  a.card h2{font-size:19px;margin:0 0 8px}
+  a.card p{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 16px}
+  a.card .go{color:var(--brand);font-weight:600;font-size:14px}
+  .foot{color:var(--muted);font-size:12px;margin-top:44px;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+  <div class="brand"><div class="logo">K</div><h1>Kruzer Planners</h1></div>
+  <div class="sub">Interactive planning tools — open in your browser, edit inline, export to CSV. Data stays local to your browser; nothing is uploaded.</div>
+  <div class="cards">
+    <a class="card" href="kruzer-hiring-planner.html">
+      <span class="tag">12 months</span>
+      <h2>Hiring planner</h2>
+      <p>Roles to recruit, recruitment timeline (lead time → target start), pipeline status, budgeted cost, and charts.</p>
+      <span class="go">Open planner →</span>
+    </a>
+    <a class="card" href="kruzer-resource-planner.html">
+      <span class="tag">18 months</span>
+      <h2>Resource planner</h2>
+      <p>Allocate existing team members across projects month by month, with utilisation tracking and demand charts.</p>
+      <span class="go">Open planner →</span>
+    </a>
+  </div>
+  <div class="foot">Kruzer · resource-planner</div>
+</body>
+</html>

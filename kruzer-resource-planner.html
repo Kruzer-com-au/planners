@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kruzer — Resource Planner</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1e273b; --line:#2a3550;
+    --ink:#e8edf7; --muted:#93a0bd; --brand:#3d7dff; --brand2:#22d3ee;
+    --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --chip:#243049;
+    --shadow:0 8px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:linear-gradient(160deg,#0d111b,#131a2b 60%);color:var(--ink);}
+  header{padding:18px 26px;display:flex;align-items:center;gap:16px;
+    border-bottom:1px solid var(--line);background:rgba(20,27,44,.75);backdrop-filter:blur(8px);
+    position:sticky;top:0;z-index:20}
+  .logo{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));font-weight:800;font-size:20px;color:#06101f}
+  h1{font-size:19px;margin:0;letter-spacing:.3px}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .spacer{flex:1}
+  .btn{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:9px;
+    padding:8px 13px;font-size:13px;cursor:pointer;transition:.15s;white-space:nowrap}
+  .btn:hover{border-color:var(--brand);background:#26324c}
+  .btn.primary{background:linear-gradient(135deg,var(--brand),#2f6ae0);border-color:transparent;color:#fff;font-weight:600}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:4px 9px;font-size:12px;border-radius:7px}
+  main{padding:22px 26px 60px;max-width:1500px;margin:0 auto}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+  .kpi .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+  .kpi .val{font-size:28px;font-weight:750;margin-top:6px}
+  .kpi .val small{font-size:14px;color:var(--muted);font-weight:500}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);margin-bottom:22px;overflow:hidden}
+  .panel-h{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);
+    background:var(--panel2)}
+  .panel-h h2{font-size:15px;margin:0}
+  .panel-h .hint{color:var(--muted);font-size:12px}
+  .panel-b{padding:6px 0 0}
+  .grid-wrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th,td{padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+  thead th{position:sticky;top:0;background:var(--panel2);z-index:2;font-weight:600;color:var(--muted);
+    font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+  .stickL{position:sticky;left:0;background:var(--panel);text-align:left;z-index:3;min-width:180px}
+  thead .stickL{z-index:4;background:var(--panel2)}
+  tbody tr:hover td{background:#1b2333}
+  tbody tr:hover .stickL{background:#1b2333}
+  .cell-in{width:52px;background:transparent;border:1px solid transparent;color:var(--ink);
+    text-align:center;border-radius:6px;padding:4px;font-size:12.5px}
+  .cell-in:hover{border-color:var(--line)}
+  .cell-in:focus{outline:none;border-color:var(--brand);background:#0e1626}
+  .person-row td{background:#141b2b;font-weight:600}
+  .person-row .stickL{background:#141b2b}
+  .util{font-weight:700;border-radius:6px;padding:3px 6px;display:inline-block;min-width:42px}
+  .u-ok{color:#062a13;background:var(--ok)}
+  .u-mid{color:#3a2a05;background:var(--warn)}
+  .u-over{color:#fff;background:var(--bad)}
+  .u-idle{color:var(--muted);background:#20293c}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:7px;vertical-align:middle}
+  .roleTag{color:var(--muted);font-weight:400;font-size:11.5px}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .chartbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+  .chartbox h3{margin:0 0 12px;font-size:14px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .assign-add{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);background:var(--panel2)}
+  select,input[type=text],input[type=number]{background:#0e1626;border:1px solid var(--line);color:var(--ink);
+    border-radius:8px;padding:7px 9px;font-size:13px}
+  select:focus,input:focus{outline:none;border-color:var(--brand)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:10px 18px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .swatch{width:14px;height:14px;border-radius:4px;display:inline-block}
+  .del{color:var(--bad);cursor:pointer;font-weight:700;opacity:.55}
+  .del:hover{opacity:1}
+  .modal-bg{position:fixed;inset:0;background:rgba(5,8,15,.7);display:none;place-items:center;z-index:50}
+  .modal-bg.on{display:grid}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;width:340px;box-shadow:var(--shadow)}
+  .modal h3{margin:0 0 14px}
+  .modal label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+  .modal input,.modal select{width:100%}
+  .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+  .foot{color:var(--muted);font-size:11.5px;text-align:center;margin-top:30px;line-height:1.6}
+  @media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.charts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">K</div>
+  <div>
+    <h1>Kruzer — Resource Planner</h1>
+    <div class="sub" id="rangeSub">People resourcing · 18-month horizon</div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn ghost" onclick="loadSample()">↺ Reset to sample</button>
+  <button class="btn" onclick="exportCSV()">⬇ Export CSV</button>
+  <button class="btn" onclick="saveData()">💾 Save</button>
+</header>
+
+<main>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="toolbar">
+    <button class="btn primary" onclick="openModal('person')">＋ Add person</button>
+    <button class="btn primary" onclick="openModal('project')">＋ Add project</button>
+    <span class="hint" style="color:var(--muted);font-size:12px">Units: <b id="unitLbl">days / month</b></span>
+    <select id="unitSel" onchange="setUnit(this.value)" style="margin-left:auto">
+      <option value="days">Show days / month</option>
+      <option value="pct">Show % of capacity</option>
+    </select>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h">
+      <h2>Allocation grid</h2>
+      <span class="hint">Edit any cell. Rows = each person's project assignments. Bold rows = person totals & utilisation.</span>
+    </div>
+    <div class="legend">
+      <span><span class="util u-idle">&nbsp;</span> &lt;50% idle</span>
+      <span><span class="util u-ok">&nbsp;</span> 50–90% healthy</span>
+      <span><span class="util u-mid">&nbsp;</span> 90–100% full</span>
+      <span><span class="util u-over">&nbsp;</span> &gt;100% over-allocated</span>
+    </div>
+    <div class="grid-wrap"><table id="grid"></table></div>
+    <div class="assign-add">
+      <select id="aPerson"></select>
+      <select id="aProject"></select>
+      <input type="number" id="aDefault" placeholder="days/mo" value="5" min="0" step="0.5" style="width:90px">
+      <button class="btn primary sm" onclick="addAssignment()">＋ Assign to project</button>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div class="chartbox">
+      <h3>Demand vs capacity (person-days / month)</h3>
+      <canvas id="capChart" height="150"></canvas>
+    </div>
+    <div class="chartbox">
+      <h3>Demand by project (person-days / month)</h3>
+      <canvas id="projChart" height="150"></canvas>
+    </div>
+  </div>
+
+  <div class="foot">
+    Kruzer Resource Planner · all data is stored locally in this file / your browser — nothing is uploaded.<br>
+    Capacity defaults to each person's working days per month; adjust per person via the roster.
+  </div>
+</main>
+
+<!-- Modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">Add</h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" id="modalOk">Add</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- Config: 18-month horizon ---------- */
+const START = new Date(2026, 6, 1); // July 2026
+const N = 18;
+const MONTHS = [];
+for(let i=0;i<N;i++){
+  const d = new Date(START.getFullYear(), START.getMonth()+i, 1);
+  MONTHS.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),
+    label:d.toLocaleString('en-AU',{month:'short'})+" '"+String(d.getFullYear()).slice(2)});
+}
+const PALETTE = ['#3d7dff','#22d3ee','#a78bfa','#f472b6','#f59e0b','#22c55e','#fb7185','#38bdf8','#c084fc','#facc15'];
+
+/* ---------- State ---------- */
+let state = null;
+let unit = 'days';
+
+function sampleData(){
+  // capacity = working days/month (Australia ~21 avg, use per-person)
+  const people = [
+    {id:p(), name:'Rick Mercer', role:'Founder / Delivery Lead', cap:15},
+    {id:p(), name:'Ava Thompson', role:'Senior Engineer', cap:20},
+    {id:p(), name:'Marcus Lee', role:'Engineer', cap:21},
+    {id:p(), name:'Priya Nair', role:'Designer', cap:20},
+    {id:p(), name:'Tom Nguyen', role:'Project Manager', cap:19},
+    {id:p(), name:'Sofia Rossi', role:'QA / Support', cap:21},
+  ];
+  const projects = [
+    {id:p(), name:'Atlas Platform Rebuild', color:PALETTE[0]},
+    {id:p(), name:'Coastline Retail App', color:PALETTE[1]},
+    {id:p(), name:'Internal Tooling', color:PALETTE[2]},
+    {id:p(), name:'Client Support & BAU', color:PALETTE[4]},
+    {id:p(), name:'New Biz / Pre-sales', color:PALETTE[5]},
+  ];
+  // assignments: personId, projectId, alloc {monthKey: days}
+  const A=[];
+  const mk=(pi,pj,fn)=>{const a={id:p(),person:people[pi].id,project:projects[pj].id,alloc:{}};
+    MONTHS.forEach((m,i)=>{const v=fn(i);if(v)a.alloc[m.key]=v;});A.push(a);};
+  mk(0,4,i=>i<9?4:6);                       // Rick pre-sales ramps
+  mk(0,3,i=>3);                             // Rick BAU
+  mk(1,0,i=>i<12?16:8);                     // Ava Atlas heavy then tapers
+  mk(1,2,i=>i>=12?8:0);                     // Ava tooling later
+  mk(2,0,i=>i<10?14:0);                     // Marcus Atlas
+  mk(2,1,i=>i>=8?12:0);                     // Marcus Coastline
+  mk(3,1,i=>i>=3&&i<14?14:0);               // Priya design Coastline
+  mk(3,0,i=>i<4?10:0);                      // Priya early Atlas design
+  mk(4,0,i=>i<12?8:0);                      // Tom PM Atlas
+  mk(4,1,i=>i>=6?7:0);                      // Tom PM Coastline
+  mk(5,3,i=>10);                            // Sofia BAU steady
+  mk(5,0,i=>i>=9&&i<13?9:0);               // Sofia QA Atlas launch
+  return {people, projects, assignments:A};
+}
+function p(){return 'id'+Math.random().toString(36).slice(2,9);}
+
+/* ---------- Persistence ---------- */
+function saveData(){try{localStorage.setItem('kruzerRP',JSON.stringify(state));toast('Saved');}catch(e){toast('Save failed');}}
+function load(){
+  try{const s=localStorage.getItem('kruzerRP');if(s){state=JSON.parse(s);return;}}catch(e){}
+  state=sampleData();
+}
+function loadSample(){if(confirm('Reset all data to the sample plan?')){state=sampleData();render();}}
+
+/* ---------- Calc helpers ---------- */
+function capOf(pid){return (state.people.find(x=>x.id===pid)||{}).cap||21;}
+function personMonthDemand(pid,mk){
+  return state.assignments.filter(a=>a.person===pid)
+    .reduce((s,a)=>s+(+a.alloc[mk]||0),0);
+}
+function projectMonthDemand(pjid,mk){
+  return state.assignments.filter(a=>a.project===pjid)
+    .reduce((s,a)=>s+(+a.alloc[mk]||0),0);
+}
+function utilClass(u){
+  if(u<50)return 'u-idle'; if(u<=90)return 'u-ok'; if(u<=100)return 'u-mid'; return 'u-over';
+}
+function fmt(v){return v%1===0?v:v.toFixed(1);}
+
+/* ---------- Render grid ---------- */
+function render(){
+  renderKPIs();
+  renderGrid();
+  fillAssignSelects();
+  drawCharts();
+}
+
+function renderGrid(){
+  const t=document.getElementById('grid');
+  let h='<thead><tr><th class="stickL">Person / Project</th>';
+  MONTHS.forEach(m=>h+=`<th>${m.label}</th>`);
+  h+='<th>Avg</th></tr></thead><tbody>';
+
+  state.people.forEach(person=>{
+    // person summary row
+    let tot=0;
+    let utilCells='';
+    MONTHS.forEach(m=>{
+      const d=personMonthDemand(person.id,m.key);
+      const cap=capOf(person.id);
+      const u=cap?Math.round(d/cap*100):0;
+      tot+=u;
+      const shown = unit==='pct'? (u+'%') : fmt(d);
+      utilCells+=`<td><span class="util ${utilClass(u)}" title="${fmt(d)} of ${cap} days">${unit==='pct'?u+'%':fmt(d)}</span></td>`;
+    });
+    const avgU=Math.round(tot/MONTHS.length);
+    h+=`<tr class="person-row"><td class="stickL"><span class="dot" style="background:${'#5b6b8c'}"></span>${person.name} <span class="roleTag">· ${person.role} · ${person.cap}d cap</span> <span class="del" title="Remove person" onclick="delPerson('${person.id}')">✕</span></td>${utilCells}<td><span class="util ${utilClass(avgU)}">${avgU}%</span></td></tr>`;
+
+    // assignment rows for this person
+    state.assignments.filter(a=>a.person===person.id).forEach(a=>{
+      const proj=state.projects.find(x=>x.id===a.project)||{name:'?',color:'#888'};
+      let sum=0,cnt=0;
+      let cells='';
+      MONTHS.forEach(m=>{
+        const v=+a.alloc[m.key]||0; sum+=v; if(v)cnt++;
+        const disp = unit==='pct'? (capOf(person.id)?Math.round(v/capOf(person.id)*100):0) : v;
+        cells+=`<td><input class="cell-in" type="number" min="0" step="0.5" value="${v||''}"
+          data-a="${a.id}" data-m="${m.key}" onchange="editCell(this)"></td>`;
+      });
+      const avg=cnt?fmt(sum/cnt):'—';
+      h+=`<tr><td class="stickL" style="padding-left:26px"><span class="dot" style="background:${proj.color}"></span>${proj.name} <span class="del" title="Remove assignment" onclick="delAssign('${a.id}')">✕</span></td>${cells}<td>${avg}</td></tr>`;
+    });
+  });
+  h+='</tbody>';
+  t.innerHTML=h;
+}
+
+function editCell(el){
+  const a=state.assignments.find(x=>x.id===el.dataset.a);
+  const v=parseFloat(el.value);
+  if(!v||v<=0)delete a.alloc[el.dataset.m]; else a.alloc[el.dataset.m]=v;
+  render();
+}
+
+function renderKPIs(){
+  const nPeople=state.people.length, nProj=state.projects.length;
+  // avg utilisation across people & months
+  let uSum=0,uCnt=0,overCells=0,totalCap=0,totalDemand=0;
+  state.people.forEach(pn=>{
+    MONTHS.forEach(m=>{
+      const d=personMonthDemand(pn.id,m.key),cap=capOf(pn.id);
+      const u=cap?d/cap*100:0; uSum+=u;uCnt++; if(u>100)overCells++;
+      totalCap+=cap; totalDemand+=d;
+    });
+  });
+  const avgU=uCnt?Math.round(uSum/uCnt):0;
+  const k=[
+    {lbl:'Team members',val:nPeople,sfx:''},
+    {lbl:'Active projects',val:nProj,sfx:''},
+    {lbl:'Avg utilisation',val:avgU+'%',sfx:'across 18 mo'},
+    {lbl:'Over-allocated',val:overCells,sfx:'person-months'},
+  ];
+  document.getElementById('kpis').innerHTML=k.map(x=>
+    `<div class="kpi"><div class="lbl">${x.lbl}</div><div class="val">${x.val} <small>${x.sfx}</small></div></div>`).join('');
+}
+
+/* ---------- Assignment add / delete ---------- */
+function fillAssignSelects(){
+  const ps=document.getElementById('aPerson'), pj=document.getElementById('aProject');
+  ps.innerHTML=state.people.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');
+  pj.innerHTML=state.projects.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');
+}
+function addAssignment(){
+  const person=document.getElementById('aPerson').value;
+  const project=document.getElementById('aProject').value;
+  const def=parseFloat(document.getElementById('aDefault').value)||0;
+  if(!person||!project)return;
+  const ex=state.assignments.find(a=>a.person===person&&a.project===project);
+  const alloc={}; if(def)MONTHS.forEach(m=>alloc[m.key]=def);
+  if(ex){ex.alloc=alloc;}else{state.assignments.push({id:p(),person,project,alloc});}
+  render();
+}
+function delAssign(id){state.assignments=state.assignments.filter(a=>a.id!==id);render();}
+function delPerson(id){
+  if(!confirm('Remove this person and their assignments?'))return;
+  state.people=state.people.filter(x=>x.id!==id);
+  state.assignments=state.assignments.filter(a=>a.person!==id);
+  render();
+}
+
+/* ---------- Modal (add person/project) ---------- */
+let modalMode=null;
+function openModal(mode){
+  modalMode=mode;
+  const b=document.getElementById('modalBody');
+  document.getElementById('modalTitle').textContent = mode==='person'?'Add person':'Add project';
+  if(mode==='person'){
+    b.innerHTML=`<label>Name</label><input id="mName" type="text" placeholder="Full name">
+      <label>Role</label><input id="mRole" type="text" placeholder="e.g. Senior Engineer">
+      <label>Capacity (working days / month)</label><input id="mCap" type="number" value="21" min="1" max="31">`;
+  }else{
+    b.innerHTML=`<label>Project name</label><input id="mName" type="text" placeholder="Project name">`;
+  }
+  document.getElementById('modalBg').classList.add('on');
+  setTimeout(()=>document.getElementById('mName').focus(),50);
+}
+function closeModal(){document.getElementById('modalBg').classList.remove('on');}
+document.getElementById('modalOk').onclick=()=>{
+  const name=document.getElementById('mName').value.trim(); if(!name){return;}
+  if(modalMode==='person'){
+    state.people.push({id:p(),name,role:document.getElementById('mRole').value.trim()||'—',
+      cap:parseInt(document.getElementById('mCap').value)||21});
+  }else{
+    state.projects.push({id:p(),name,color:PALETTE[state.projects.length%PALETTE.length]});
+  }
+  closeModal(); render();
+};
+
+/* ---------- Units ---------- */
+function setUnit(u){unit=u;document.getElementById('unitLbl').textContent = u==='pct'?'% of capacity':'days / month';render();}
+
+/* ---------- Charts ---------- */
+let capChart, projChart;
+function drawCharts(){
+  const labels=MONTHS.map(m=>m.label);
+  const demand=MONTHS.map(m=>state.people.reduce((s,pn)=>s+personMonthDemand(pn.id,m.key),0));
+  const capacity=MONTHS.map(()=>state.people.reduce((s,pn)=>s+capOf(pn.id),0));
+
+  if(capChart)capChart.destroy();
+  capChart=new Chart(document.getElementById('capChart'),{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'Demand',data:demand,backgroundColor:'#3d7dff',borderRadius:4},
+      {label:'Capacity',type:'line',data:capacity,borderColor:'#22d3ee',borderWidth:2,
+        pointRadius:0,tension:.3,fill:false}
+    ]},
+    options:chartOpts()
+  });
+
+  if(projChart)projChart.destroy();
+  projChart=new Chart(document.getElementById('projChart'),{
+    type:'bar',
+    data:{labels,datasets:state.projects.map(pj=>({
+      label:pj.name,
+      data:MONTHS.map(m=>projectMonthDemand(pj.id,m.key)),
+      backgroundColor:pj.color,borderRadius:3,stack:'s'
+    }))},
+    options:chartOpts(true)
+  });
+}
+function chartOpts(stack){
+  return {responsive:true,maintainAspectRatio:true,
+    plugins:{legend:{labels:{color:'#93a0bd',boxWidth:12,font:{size:11}}}},
+    scales:{
+      x:{stacked:!!stack,ticks:{color:'#93a0bd',font:{size:10}},grid:{color:'#1e2740'}},
+      y:{stacked:!!stack,ticks:{color:'#93a0bd',font:{size:10}},grid:{color:'#1e2740'},title:{display:true,text:'person-days',color:'#93a0bd'}}
+    }};
+}
+
+/* ---------- CSV export ---------- */
+function exportCSV(){
+  let rows=[['Person','Role','Project',...MONTHS.map(m=>m.label)]];
+  state.people.forEach(pn=>{
+    state.assignments.filter(a=>a.person===pn.id).forEach(a=>{
+      const proj=state.projects.find(x=>x.id===a.project)||{name:'?'};
+      rows.push([pn.name,pn.role,proj.name,...MONTHS.map(m=>a.alloc[m.key]||0)]);
+    });
+    rows.push([pn.name+' — TOTAL util %','','',...MONTHS.map(m=>{
+      const cap=capOf(pn.id);return cap?Math.round(personMonthDemand(pn.id,m.key)/cap*100):0;})]);
+  });
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='kruzer-resource-plan.csv';a.click();
+}
+
+/* ---------- Toast ---------- */
+function toast(msg){
+  const t=document.createElement('div');t.textContent=msg;
+  t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#22c55e;color:#052e16;padding:10px 18px;border-radius:10px;font-weight:600;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.4)';
+  document.body.appendChild(t);setTimeout(()=>t.remove(),1600);
+}
+
+/* ---------- Init ---------- */
+load();
+document.getElementById('rangeSub').textContent =
+  `People resourcing · ${MONTHS[0].label} → ${MONTHS[N-1].label} (18 months)`;
+render();
+</script>
+</body>
+</html>

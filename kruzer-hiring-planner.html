@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kruzer — 12-Month Hiring Plan</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1e273b; --line:#2a3550;
+    --ink:#e8edf7; --muted:#93a0bd; --brand:#3d7dff; --brand2:#22d3ee;
+    --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --chip:#243049;
+    --shadow:0 8px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:linear-gradient(160deg,#0d111b,#131a2b 60%);color:var(--ink);}
+  header{padding:18px 26px;display:flex;align-items:center;gap:16px;
+    border-bottom:1px solid var(--line);background:rgba(20,27,44,.75);backdrop-filter:blur(8px);
+    position:sticky;top:0;z-index:20}
+  .logo{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));font-weight:800;font-size:20px;color:#06101f}
+  h1{font-size:19px;margin:0;letter-spacing:.3px}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .spacer{flex:1}
+  .btn{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:9px;
+    padding:8px 13px;font-size:13px;cursor:pointer;transition:.15s;white-space:nowrap}
+  .btn:hover{border-color:var(--brand);background:#26324c}
+  .btn.primary{background:linear-gradient(135deg,var(--brand),#2f6ae0);border-color:transparent;color:#fff;font-weight:600}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:4px 9px;font-size:12px;border-radius:7px}
+  main{padding:22px 26px 60px;max-width:1560px;margin:0 auto}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+  .kpi .lbl{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.6px}
+  .kpi .val{font-size:26px;font-weight:750;margin-top:6px}
+  .kpi .val small{font-size:13px;color:var(--muted);font-weight:500}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);margin-bottom:22px;overflow:hidden}
+  .panel-h{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--panel2)}
+  .panel-h h2{font-size:15px;margin:0}
+  .panel-h .hint{color:var(--muted);font-size:12px}
+  .grid-wrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+  thead th{background:var(--panel2);font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+  tbody tr:hover td{background:#1b2333}
+  .in{background:#0e1626;border:1px solid transparent;color:var(--ink);border-radius:6px;padding:5px 6px;font-size:12.5px}
+  .in:hover{border-color:var(--line)} .in:focus{outline:none;border-color:var(--brand)}
+  .in.txt{min-width:150px} .in.num{width:82px;text-align:right} .in.sm{width:64px}
+  select.in{cursor:pointer}
+  .pill{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;display:inline-block}
+  .p-high{background:#3a0f14;color:#fca5a5;border:1px solid #7f1d1d}
+  .p-med{background:#3a2a05;color:#fcd34d;border:1px solid #92600a}
+  .p-low{background:#0d2818;color:#86efac;border:1px solid #14532d}
+  .del{color:var(--bad);cursor:pointer;font-weight:700;opacity:.5}.del:hover{opacity:1}
+  /* timeline */
+  .tl-wrap{overflow-x:auto}
+  .tl{border-collapse:collapse;width:100%;font-size:11.5px;min-width:900px}
+  .tl th,.tl td{border-bottom:1px solid var(--line);padding:0;text-align:center}
+  .tl th{padding:8px 4px;color:var(--muted);font-size:10.5px;text-transform:uppercase}
+  .tl .role-c{text-align:left;padding:8px 12px;min-width:220px;position:sticky;left:0;background:var(--panel);z-index:2}
+  .tl thead .role-c{background:var(--panel2);z-index:3}
+  .tl td.mcell{height:34px;position:relative;border-left:1px solid #202a41}
+  .bar{position:absolute;top:7px;height:20px;border-radius:5px;display:flex;align-items:center;
+    font-size:10px;font-weight:600;color:#06101f;padding-left:6px;overflow:visible;white-space:nowrap}
+  .bar.src{background:repeating-linear-gradient(45deg,#3d7dff,#3d7dff 6px,#5b93ff 6px,#5b93ff 12px)}
+  .start-flag{position:absolute;top:3px;font-size:14px;z-index:4}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:10px 18px;align-items:center}
+  .legend .sw{width:26px;height:12px;border-radius:3px;display:inline-block;vertical-align:middle;margin-right:6px}
+  .charts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px}
+  .chartbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+  .chartbox h3{margin:0 0 12px;font-size:13.5px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .foot{color:var(--muted);font-size:11.5px;text-align:center;margin-top:30px;line-height:1.6}
+  @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">K</div>
+  <div>
+    <h1>Kruzer — 12-Month Hiring Plan</h1>
+    <div class="sub" id="rangeSub">New roles to recruit</div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn ghost" onclick="loadSample()">↺ Reset to sample</button>
+  <button class="btn" onclick="exportCSV()">⬇ Export CSV</button>
+  <button class="btn" onclick="saveData()">💾 Save</button>
+</header>
+
+<main>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="toolbar">
+    <button class="btn primary" onclick="addRole()">＋ Add role</button>
+    <span class="hint" style="color:var(--muted);font-size:12px">Edit any field inline. Recruitment lead time is auto-derived from start date minus the weeks you set.</span>
+  </div>
+
+  <!-- Role plan table -->
+  <div class="panel">
+    <div class="panel-h"><h2>Roles to recruit</h2><span class="hint">Each row is a role to open. Set target start + lead time to place it on the timeline.</span></div>
+    <div class="grid-wrap"><table id="tbl"></table></div>
+  </div>
+
+  <!-- Recruitment timeline -->
+  <div class="panel">
+    <div class="panel-h"><h2>Recruitment timeline</h2><span class="hint">Striped bar = active sourcing/hiring window · flag = target start month</span></div>
+    <div class="legend">
+      <span><span class="sw bar src" style="position:static"></span>Sourcing → offer window</span>
+      <span>🚩 Target start</span>
+      <span style="margin-left:auto">Priority:
+        <span class="pill p-high" style="margin-left:6px">High</span>
+        <span class="pill p-med">Med</span>
+        <span class="pill p-low">Low</span>
+      </span>
+    </div>
+    <div class="tl-wrap"><table class="tl" id="timeline"></table></div>
+  </div>
+
+  <div class="charts">
+    <div class="chartbox"><h3>New starters by month</h3><canvas id="startChart" height="170"></canvas></div>
+    <div class="chartbox"><h3>Roles by function</h3><canvas id="funcChart" height="170"></canvas></div>
+    <div class="chartbox"><h3>Cumulative annual salary cost</h3><canvas id="costChart" height="170"></canvas></div>
+  </div>
+
+  <div class="foot">
+    Kruzer Hiring Plan · data stored locally in this file / your browser — nothing is uploaded.<br>
+    Cost = budgeted annual base salary (AUD). Cumulative cost chart shows run-rate as each role starts.
+  </div>
+</main>
+
+<script>
+/* ---------- 12-month horizon ---------- */
+const START=new Date(2026,6,1); // Jul 2026
+const N=12;
+const MONTHS=[];
+for(let i=0;i<N;i++){const d=new Date(START.getFullYear(),START.getMonth()+i,1);
+  MONTHS.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),
+    idx:i, label:d.toLocaleString('en-AU',{month:'short'})+" '"+String(d.getFullYear()).slice(2)});}
+const monthIndex=k=>{const m=MONTHS.find(x=>x.key===k);return m?m.idx:0;};
+const FUNCS=['Engineering','Design','Product','Delivery / PM','Sales','Marketing','Operations','Support'];
+const TYPES=['Permanent','Contract','Part-time'];
+const STATUS=['Planned','Approved','Sourcing','Interviewing','Offer','Filled','On hold'];
+const PRIOS=['High','Medium','Low'];
+const FCOLOR={'Engineering':'#3d7dff','Design':'#a78bfa','Product':'#22d3ee','Delivery / PM':'#f59e0b',
+  'Sales':'#22c55e','Marketing':'#f472b6','Operations':'#38bdf8','Support':'#fb7185'};
+
+let state=null;
+function id(){return 'r'+Math.random().toString(36).slice(2,9);}
+
+function sampleData(){
+  // startKey = month new hire starts; lead = weeks of recruiting before start
+  const R=(title,func,type,prio,count,startKey,lead,cost,owner,status)=>
+    ({id:id(),title,func,type,prio,count,startKey,lead,cost,owner,status});
+  // Blank template: one dummy row only. Edit it or use "+ Add role" to build your plan.
+  return {roles:[
+    R('Example role — edit or delete me','Engineering','Permanent','Medium',1,MONTHS[3].key,6,0,'','Planned'),
+  ]};
+}
+
+/* ---------- persistence ---------- */
+function saveData(){try{localStorage.setItem('kruzerHire',JSON.stringify(state));toast('Saved');}catch(e){toast('Save failed');}}
+function load(){try{const s=localStorage.getItem('kruzerHire');if(s){state=JSON.parse(s);return;}}catch(e){}state=sampleData();}
+function loadSample(){if(confirm('Reset to the sample hiring plan?')){state=sampleData();render();}}
+
+/* ---------- derived ---------- */
+function leadStartIdx(role){ // month index where sourcing begins
+  const s=monthIndex(role.startKey);
+  const months=Math.max(1,Math.round((role.lead||6)/4.345));
+  return Math.max(0,s-months);
+}
+function prioPill(p){const c=p==='High'?'p-high':p==='Medium'?'p-med':'p-low';return `<span class="pill ${c}">${p}</span>`;}
+
+/* ---------- render ---------- */
+function render(){renderKPIs();renderTable();renderTimeline();drawCharts();}
+
+function renderKPIs(){
+  const roles=state.roles;
+  const totalHeads=roles.reduce((s,r)=>s+(+r.count||1),0);
+  const filled=roles.filter(r=>r.status==='Filled').reduce((s,r)=>s+(+r.count||1),0);
+  const inFlight=roles.filter(r=>['Sourcing','Interviewing','Offer'].includes(r.status)).length;
+  const cost=roles.reduce((s,r)=>s+(+r.cost||0)*(+r.count||1),0);
+  const high=roles.filter(r=>r.prio==='High').length;
+  const fmt$=n=>'$'+(n/1000).toFixed(0)+'k';
+  const k=[
+    {lbl:'Roles planned',val:roles.length,sfx:''},
+    {lbl:'Headcount to add',val:totalHeads,sfx:'people'},
+    {lbl:'In pipeline',val:inFlight,sfx:'sourcing→offer'},
+    {lbl:'High priority',val:high,sfx:'roles'},
+    {lbl:'Budgeted cost',val:fmt$(cost),sfx:'annual base'},
+  ];
+  document.getElementById('kpis').innerHTML=k.map(x=>
+    `<div class="kpi"><div class="lbl">${x.lbl}</div><div class="val">${x.val} <small>${x.sfx}</small></div></div>`).join('');
+}
+
+function opt(list,val){return list.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('');}
+
+function renderTable(){
+  let h=`<thead><tr>
+    <th>Role</th><th>Function</th><th>Type</th><th>#</th><th>Priority</th>
+    <th>Target start</th><th>Lead (wks)</th><th>Status</th><th>Owner</th><th>Base $ (AUD)</th><th></th>
+  </tr></thead><tbody>`;
+  state.roles.forEach(r=>{
+    h+=`<tr>
+      <td><input class="in txt" value="${esc(r.title)}" onchange="setF('${r.id}','title',this.value)"></td>
+      <td><select class="in" onchange="setF('${r.id}','func',this.value)">${opt(FUNCS,r.func)}</select></td>
+      <td><select class="in" onchange="setF('${r.id}','type',this.value)">${opt(TYPES,r.type)}</select></td>
+      <td><input class="in sm" type="number" min="1" value="${r.count||1}" onchange="setF('${r.id}','count',+this.value)"></td>
+      <td><select class="in" onchange="setF('${r.id}','prio',this.value)">${opt(PRIOS,r.prio)}</select></td>
+      <td><select class="in" onchange="setF('${r.id}','startKey',this.value)">${MONTHS.map(m=>`<option value="${m.key}" ${m.key===r.startKey?'selected':''}>${m.label}</option>`).join('')}</select></td>
+      <td><input class="in sm" type="number" min="1" value="${r.lead||6}" onchange="setF('${r.id}','lead',+this.value)"></td>
+      <td><select class="in" onchange="setF('${r.id}','status',this.value)">${opt(STATUS,r.status)}</select></td>
+      <td><input class="in" style="width:110px" value="${esc(r.owner||'')}" onchange="setF('${r.id}','owner',this.value)"></td>
+      <td><input class="in num" type="number" step="1000" value="${r.cost||0}" onchange="setF('${r.id}','cost',+this.value)"></td>
+      <td><span class="del" title="Delete role" onclick="delRole('${r.id}')">✕</span></td>
+    </tr>`;
+  });
+  h+='</tbody>';
+  document.getElementById('tbl').innerHTML=h;
+}
+
+function renderTimeline(){
+  let h='<thead><tr><th class="role-c">Role</th>';
+  MONTHS.forEach(m=>h+=`<th>${m.label}</th>`);
+  h+='</tr></thead><tbody>';
+  // sort by sourcing start
+  const rolesSorted=[...state.roles].sort((a,b)=>leadStartIdx(a)-leadStartIdx(b));
+  rolesSorted.forEach(r=>{
+    const s=leadStartIdx(r), e=monthIndex(r.startKey);
+    const color=FCOLOR[r.func]||'#3d7dff';
+    h+=`<tr><td class="role-c">${prioPill(r.prio)} <b>${esc(r.title)}</b>${(+r.count>1)?' ×'+r.count:''}<div style="color:var(--muted);font-size:10.5px;margin-top:2px">${r.func} · ${r.status}</div></td>`;
+    MONTHS.forEach(m=>{
+      let inner='';
+      if(m.idx===s){
+        const span=Math.max(1,e-s+1); // include start month for the flag overlap
+        const widthPct=span*100 - 12;
+        inner=`<div class="bar src" style="left:6%;width:calc(${span}00% - 12px);background:${barStyle(color)}"></div>`;
+      }
+      if(m.idx===e){inner+=`<span class="start-flag" style="right:2px" title="Target start ${m.label}">🚩</span>`;}
+      h+=`<td class="mcell">${inner}</td>`;
+    });
+    h+='</tr>';
+  });
+  h+='</tbody>';
+  document.getElementById('timeline').innerHTML=h;
+}
+function barStyle(c){return `repeating-linear-gradient(45deg,${c},${c} 6px,${shade(c)} 6px,${shade(c)} 12px)`;}
+function shade(hex){ // lighten
+  const n=parseInt(hex.slice(1),16);let r=(n>>16)+30,g=((n>>8)&255)+30,b=(n&255)+30;
+  r=Math.min(255,r);g=Math.min(255,g);b=Math.min(255,b);
+  return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+
+/* ---------- edit ---------- */
+function setF(rid,f,v){const r=state.roles.find(x=>x.id===rid);if(!r)return;r[f]=v;render();}
+function addRole(){state.roles.push({id:id(),title:'New role',func:'Engineering',type:'Permanent',
+  prio:'Medium',count:1,startKey:MONTHS[3].key,lead:6,cost:120000,owner:'',status:'Planned'});render();}
+function delRole(rid){if(!confirm('Delete this role?'))return;state.roles=state.roles.filter(x=>x.id!==rid);render();}
+
+/* ---------- charts ---------- */
+let startChart,funcChart,costChart;
+function drawCharts(){
+  const labels=MONTHS.map(m=>m.label);
+  // starters by month (headcount)
+  const starters=MONTHS.map(m=>state.roles.filter(r=>r.startKey===m.key).reduce((s,r)=>s+(+r.count||1),0));
+  // by function (roles count)
+  const byFunc={}; state.roles.forEach(r=>byFunc[r.func]=(byFunc[r.func]||0)+(+r.count||1));
+  const fLabels=Object.keys(byFunc), fData=fLabels.map(f=>byFunc[f]), fCol=fLabels.map(f=>FCOLOR[f]||'#888');
+  // cumulative cost run-rate
+  let run=0; const costCum=MONTHS.map(m=>{run+=state.roles.filter(r=>r.startKey===m.key)
+    .reduce((s,r)=>s+(+r.cost||0)*(+r.count||1),0);return run;});
+
+  if(startChart)startChart.destroy();
+  startChart=new Chart(document.getElementById('startChart'),{type:'bar',
+    data:{labels,datasets:[{label:'New starters',data:starters,backgroundColor:'#3d7dff',borderRadius:4}]},
+    options:baseOpts('people')});
+
+  if(funcChart)funcChart.destroy();
+  funcChart=new Chart(document.getElementById('funcChart'),{type:'doughnut',
+    data:{labels:fLabels,datasets:[{data:fData,backgroundColor:fCol,borderColor:'#171e2e',borderWidth:2}]},
+    options:{responsive:true,plugins:{legend:{position:'right',labels:{color:'#93a0bd',boxWidth:12,font:{size:10.5}}}}}});
+
+  if(costChart)costChart.destroy();
+  costChart=new Chart(document.getElementById('costChart'),{type:'line',
+    data:{labels,datasets:[{label:'Cumulative $',data:costCum,borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,.15)',
+      fill:true,tension:.3,pointRadius:2}]},
+    options:baseOpts('$ AUD',v=>'$'+(v/1000)+'k')});
+}
+function baseOpts(ytitle,ytick){
+  return {responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false}},
+    scales:{x:{ticks:{color:'#93a0bd',font:{size:9.5}},grid:{color:'#1e2740'}},
+      y:{beginAtZero:true,ticks:{color:'#93a0bd',font:{size:9.5},callback:ytick||undefined},
+         grid:{color:'#1e2740'},title:{display:true,text:ytitle,color:'#93a0bd',font:{size:10}}}}};
+}
+
+/* ---------- csv ---------- */
+function exportCSV(){
+  const head=['Role','Function','Type','Headcount','Priority','Target start','Lead weeks','Sourcing starts','Status','Owner','Base salary AUD'];
+  const rows=[head];
+  state.roles.forEach(r=>rows.push([r.title,r.func,r.type,r.count,r.prio,
+    MONTHS[monthIndex(r.startKey)].label,r.lead,MONTHS[leadStartIdx(r)].label,r.status,r.owner,r.cost]));
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const b=new Blob([csv],{type:'text/csv'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='kruzer-hiring-plan.csv';a.click();
+}
+
+/* ---------- utils ---------- */
+function esc(s){return String(s==null?'':s).replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function toast(m){const t=document.createElement('div');t.textContent=m;
+  t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#22c55e;color:#052e16;padding:10px 18px;border-radius:10px;font-weight:600;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.4)';
+  document.body.appendChild(t);setTimeout(()=>t.remove(),1600);}
+
+/* ---------- init ---------- */
+load();
+document.getElementById('rangeSub').textContent=`New roles to recruit · ${MONTHS[0].label} → ${MONTHS[N-1].label} (12 months)`;
+render();
+</script>
+</body>
+</html>
