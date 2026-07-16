@@ -1,8 +1,9 @@
-# Kruzer Planners
+# Kruzer Hiring Planner
 
-Two self-contained, interactive HTML planning tools. Open either file in any browser — no server or install needed.
+An interactive 18-month hiring planner — a single self-contained HTML tool. Open it in any browser; no server or install needed.
 
-- **kruzer-hiring-planner.html** — 12-month hiring plan: roles to recruit, a recruitment timeline (lead time → target start), pipeline status, budgeted salary cost, and charts.
-- **kruzer-resource-planner.html** — 18-month people-resourcing planner: allocate existing team members across projects with utilisation tracking.
+**Live site:** https://kruzer-com-au.github.io/planners/
 
-Data is stored locally in your browser; nothing is uploaded. Use the in-app **Export CSV** and **Save** buttons.
+`index.html` is the planner: roles to recruit, a recruitment timeline (lead time → target start), pipeline status, budgeted salary cost, and charts. Edit any field inline, add or remove roles, and export to CSV.
+
+Data is stored locally in your browser; nothing is uploaded.
